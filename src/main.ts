@@ -231,7 +231,11 @@ class CurrentPageCompleteSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Match capitalization")
-      .setDesc("On: typing \"fie\" will not suggest \"Fieldwork\".")
+      .setDesc(
+        "Suggestions are always grouped by the case of the first letter you type " +
+          '("net" only offers "networking", "Net" only offers "Network"). ' +
+          'On: also match the case of the rest of the word you\'ve typed so far.',
+      )
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.matchCase).onChange(async (value) => {
           this.plugin.settings.matchCase = value;

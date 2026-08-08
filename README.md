@@ -8,6 +8,10 @@ Notepad++ word completion, more or less.
 
 - Suggestions appear after 2 typed characters (configurable).
 - Candidates are words of 4+ characters found anywhere in the current note.
+- Suggestions are grouped by the capitalization of the first letter you type:
+  typing "net" only offers lowercase-led words like "networking", typing "Net"
+  only offers capitalized ones like "Network". The "Match capitalization"
+  setting additionally matches the case of the rest of the typed prefix.
 - Ranked by how often the word appears in the note, then by shortest, then
   alphabetically.
 - Silent inside code fences, inline code, YAML frontmatter, wikilinks, tags,

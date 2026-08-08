@@ -47,10 +47,33 @@ describe("rank", () => {
     ]);
   });
 
-  it("honors matchCase", () => {
-    const c = countWords("Fieldwork fieldnote", 3);
-    expect(rank(c, "fie", { matchCase: true, limit: 5 })).toEqual(["fieldnote"]);
-    expect(rank(c, "fie", { matchCase: false, limit: 5 }).length).toBe(2);
+  it("honors matchCase for the rest of the prefix, within the capitalization group", () => {
+    const c = countWords("Fieldwork FIELDwork", 3);
+    expect(rank(c, "Fie", { matchCase: true, limit: 5 })).toEqual([
+      "Fieldwork",
+    ]);
+    expect(rank(c, "Fie", { matchCase: false, limit: 5 }).sort()).toEqual([
+      "FIELDwork",
+      "Fieldwork",
+    ]);
+  });
+
+  it("groups suggestions by the query's leading capitalization", () => {
+    const c = countWords("Network networking", 3);
+    expect(rank(c, "net", { matchCase: false, limit: 5 })).toEqual([
+      "networking",
+    ]);
+    expect(rank(c, "Net", { matchCase: false, limit: 5 })).toEqual([
+      "Network",
+    ]);
+  });
+
+  it("does not group by case when the query's first character is neutral", () => {
+    const c = countWords("1Cathode 1cathode", 4);
+    expect(rank(c, "1cat", { matchCase: false, limit: 5 }).sort()).toEqual([
+      "1Cathode",
+      "1cathode",
+    ]);
   });
 });
 

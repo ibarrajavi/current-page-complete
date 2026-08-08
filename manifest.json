@@ -1,7 +1,7 @@
 {
   "id": "current-page-complete",
   "name": "Current Page Complete",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "minAppVersion": "1.5.0",
   "description": "Autocomplete words that already appear in the current note.",
   "author": "Javi Ibarra",

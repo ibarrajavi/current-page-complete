@@ -32,10 +32,31 @@ export interface RankOptions {
   limit: number;
 }
 
+type LetterCase = "upper" | "lower" | "neutral";
+
+/**
+ * Case of a string's first character. "neutral" covers characters with no
+ * case distinction (digits, punctuation, most CJK), which opt out of
+ * capitalization grouping entirely.
+ */
+function firstCharCase(s: string): LetterCase {
+  const ch = s.charAt(0);
+  if (!ch) return "neutral";
+  const upper = ch.toUpperCase();
+  const lower = ch.toLowerCase();
+  if (upper === lower) return "neutral";
+  return ch === upper ? "upper" : "lower";
+}
+
 /**
  * Prefix match, then rank by frequency in the note, then by shortest, then
  * alphabetically. Candidates the same length as the query are dropped, since
  * completing "field" with "field" saves nobody any typing.
+ *
+ * Capitalization of the query's first letter partitions candidates: typing
+ * "net" only offers lowercase-led words ("networking"), typing "Net" only
+ * offers capitalized ones ("Network"). This runs regardless of matchCase,
+ * which otherwise only governs the rest of the prefix comparison.
  */
 export function rank(
   counts: Map<string, number>,
@@ -44,11 +65,13 @@ export function rank(
 ): string[] {
   if (query.length === 0) return [];
 
+  const queryCase = firstCharCase(query);
   const needle = options.matchCase ? query : query.toLowerCase();
   const hits: Array<{ word: string; count: number }> = [];
 
   for (const [word, count] of counts) {
     if (word.length <= query.length) continue;
+    if (queryCase !== "neutral" && firstCharCase(word) !== queryCase) continue;
     const candidate = options.matchCase ? word : word.toLowerCase();
     if (!candidate.startsWith(needle)) continue;
     hits.push({ word, count });
